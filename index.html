@@ -66,7 +66,7 @@ button.text{background:transparent;color:var(--teal);font-weight:700;min-height:
 #guideMsg svg{width:17px;height:17px;color:var(--teal);margin-top:2px}
 #guideMsg.error{color:#994600}
 #actions{display:flex;gap:8px;margin-bottom:12px}
-#start,#freeze,#again{min-height:50px;flex:1}
+#start,#again{min-height:50px;flex:1}
 #openPhoto,#switch,#stop{min-height:50px;min-width:49px}
 #freeze{font-variant-numeric:tabular-nums}
 #panel,.result{background:white;border-radius:18px;border:1px solid var(--line);padding:11px 14px 12px;margin-top:12px}
@@ -131,6 +131,34 @@ body.sidelight{background:#07191e;color:#ecf9f6;min-height:100svh;--gray:#c4d4d4
 .sidelight #guideMsg.error{color:#ffc097}
 #light{transition:opacity .2s}
 @media(max-width:390px){#actions button{padding:0 10px}#actions .round{min-width:43px;width:43px}}
+#quality{display:flex;align-items:center;gap:7px;margin:10px 2px 0;font-size:13px;line-height:1.4;font-weight:670}
+#quality small{font-variant-numeric:tabular-nums;margin-left:auto;font-weight:500;color:var(--gray);font-size:12px}
+#meter{display:flex;gap:3px;align-items:end;height:15px;color:#c37b20}
+#meter i{width:4px;height:5px;background:#c9d7d6;border-radius:2px}
+#meter i:nth-child(2){height:8px}#meter i:nth-child(3){height:11px}#meter i:nth-child(4){height:14px}
+#meter[data-level="4"],#meter[data-level="3"]{color:var(--teal)}
+.sidelight #meter[data-level="4"],.sidelight #meter[data-level="3"]{color:var(--mint)}
+#meter[data-level="4"] i,#meter[data-level="3"] i:nth-child(-n+3),#meter[data-level="2"] i:nth-child(-n+2),#meter[data-level="1"] i:first-child{background:currentColor}
+#receipt{margin:5px 2px 0;font-size:12px;color:var(--gray)}
+#guideMsg{min-height:48px}
+#stage.live~#guideMsg{min-height:61px}
+#burst{flex:1;min-height:50px;font-variant-numeric:tabular-nums}
+#actions #freeze{padding:0 12px;min-height:50px}
+#nativeRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px}
+#nativeRow span{font-size:12px;color:var(--gray)}
+#native{min-height:40px}
+.sidelight #native{padding:0 10px}
+#eyePick{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+#eyePick button{flex:1;min-height:40px;padding:0 6px;font-size:13px}
+#eyePick button[aria-pressed=true]{background:#006f68;color:white}
+#progressTrack{position:absolute;left:0;bottom:0;right:0;height:5px;background:#073237;z-index:4}
+#progress{background:var(--mint);height:100%;width:0;transition:width .14s}
+#actions{flex-wrap:wrap;margin-bottom:6px}
+#stage.live .bottom{gap:4px;left:8px;right:8px}
+#stage.live #pixels{padding:0 6px;font-size:10px}
+#stage.live .bottom button{font-size:11px;padding:0 8px}
+@media(max-width:365px){#actions{gap:5px}#actions #freeze{padding:0 8px}#burst{font-size:14px}#quality small{font-size:10px}#stage.live #pixels{display:none}#stage.live .bottom{justify-content:flex-end}#nativeRow span{font-size:11px}}
+@media(max-width:345px){#burst svg,#again svg,#openPhoto svg{display:none}#actions .round{width:41px;min-width:41px}}
 </style>
 </head>
 <body>
@@ -169,20 +197,26 @@ body.sidelight{background:#07191e;color:#ecf9f6;min-height:100svh;--gray:#c4d4d4
     </svg>
     <div id="light" hidden></div>
     <canvas id="overlay" aria-label="실시간 화면을 밀어 눈을 맞추세요. 촬영 후에는 점을 누르거나 끌어서 지정할 수 있어요."></canvas>
-    <div class="hud top"><span class="tag"><span id="signal"></span><span id="stream">촬영 준비</span></span><button id="mirror" title="미리보기 좌우 반전" hidden aria-pressed="true">거울 보기</button><span id="beta" class="tag">실험용 · v0.4</span></div>
+    <div class="hud top"><span class="tag"><span id="signal"></span><span id="stream">촬영 준비</span></span><button id="mirror" title="미리보기 좌우 반전" hidden aria-pressed="true">거울 보기</button><span id="beta" class="tag">실험용 · v0.5</span></div>
     <div id="awake">한쪽 눈을 원에 맞춰 주세요</div>
     <div class="hud bottom" id="hud" hidden><span class="tag" id="pixels"></span><button id="compare" aria-pressed="false" hidden>원본만 보기</button><button id="centerView"><svg><use href="#target"/></svg>가운데로</button></div>
+    <div id="progressTrack" hidden><div id="progress"></div></div>
   </div>
-  <div id="guideMsg"><svg class="icon"><use href="#info"/></svg><span role="status" id="hint">전면 카메라로 시작해요. 눈은 정면을 봐 주세요.</span></div>
+  <div id="quality" hidden><span id="meter" aria-hidden="true" data-level="0"><i></i><i></i><i></i><i></i></span><span id="focusLabel">선명도 확인 중</span><small id="dimensions"></small></div>
+  <p id="receipt" hidden></p>
+  <div id="guideMsg"><svg class="icon"><use href="#info"/></svg><span role="status" id="hint">한쪽 눈을 맞춘 뒤 선명도를 보면서 연속 촬영하세요.</span></div>
   <div id="actions">
     <button id="start" class="primary"><svg><use href="#cam"/></svg><span id="startText">전면 카메라 켜기</span></button>
-    <button id="freeze" class="primary" hidden><svg><use href="#pause"/></svg>화면 고정</button>
+    <button id="burst" class="primary" hidden><svg><use href="#cam"/></svg><span id="burstText">연속 촬영</span></button>
+    <button id="freeze" hidden>화면 고정</button>
     <button id="again" class="primary" hidden><svg><use href="#cam"/></svg><span id="againText">다시 촬영</span></button>
     <button id="switch" class="round" aria-label="후면 카메라로 전환" title="카메라 전환" hidden><svg><use href="#flip"/></svg></button>
     <button id="openPhoto"><svg><use href="#photo"/></svg>사진 열기</button>
     <button id="stop" class="round" aria-label="카메라를 끄고 화면 지우기" title="닫기" hidden><svg><use href="#close"/></svg></button>
     <input id="file" type="file" accept="image/*" hidden>
   </div>
+  <div id="nativeRow"><button id="native" class="text"><svg><use href="#cam"/></svg>기본 카메라로 촬영</button><span>플래시는 끄고 촬영하세요</span><input id="nativeFile" type="file" accept="image/*" capture="user" hidden></div>
+  <div id="eyePick" hidden><button id="selectEye" aria-pressed="false">눈 선택</button><button id="fitEye">눈에 맞춰 확대</button></div>
   <div id="measurement" class="result" hidden>
     <div class="panelhead"><h2>마크 방향각</h2><span id="method" class="version">확인 대기</span></div>
     <div class="readout"><strong id="value">—</strong><span id="dir"></span></div>
@@ -198,7 +232,7 @@ body.sidelight{background:#07191e;color:#ecf9f6;min-height:100svh;--gray:#c4d4d4
 </section>
 <div>
   <section id="panel" aria-label="영상 조절">
-    <div class="ranges"><label for="zoom">눈 확대</label><input id="zoom" type="range" min="1" max="12" step=".25" value="5"><output for="zoom" id="scale">5×</output></div>
+    <div class="ranges"><label for="zoom">눈 확대</label><input id="zoom" type="range" min="1" max="12" step=".25" value="4"><output for="zoom" id="scale">4×</output></div>
     <div class="segments" id="filters" aria-label="영상 보기 방식">
       <button data-style="raw" aria-pressed="false">원본</button><button data-style="bright" aria-pressed="false">밝게</button><button data-style="detail" aria-pressed="false">미세 대비</button><button data-style="gray" aria-pressed="false">흑백 대비</button><button data-style="mark" aria-pressed="true">마크 강조</button>
     </div>
@@ -207,21 +241,25 @@ body.sidelight{background:#07191e;color:#ecf9f6;min-height:100svh;--gray:#c4d4d4
     <div class="stretch" id="scanRow"><label class="cluster switchlabel"><input id="auto" type="checkbox" checked>자동 포착</label><span class="muted" id="repeat">두 마크가 안정되면 화면 고정</span></div>
     <p class="muted" id="viewTip" hidden></p>
   </section>
-  <footer class="note"><p><strong>실험용 · v0.4</strong> 영상 속 방향을 추정해요. 마크 중점은 광학 중심이 아니며 시선·원근 보정에는 한계가 있어요. 처방, 임상 피팅 또는 렌즈 주문에 사용하지 마세요.</p>
-  <p>영상은 이 기기에서만 처리하며 저장하거나 전송하지 않아요.</p></footer>
+  <footer class="note"><p><strong>실험용 · v0.5</strong> 선명도는 눈 윤곽의 추정치예요. 마크와 시선을 직접 확인하세요. 영상 속 각도는 처방, 임상 피팅 또는 렌즈 주문에 사용하지 마세요.</p>
+  <p>Axis는 사진과 영상을 기기 안에서만 처리하고 따로 저장하거나 전송하지 않아요. 기본 카메라의 저장 설정은 기기에 따라 달라요.</p></footer>
 </div>
 </div>
 <dialog id="manualHelp">
   <div class="row"><h2>작은 마크를 찾는 방법</h2><button class="round" id="closeHelp" aria-label="사용법 닫기"><svg><use href="#close"/></svg></button></div>
   <h3>1. 정면에서 시작해요</h3>
   <p>전면 카메라로 고개와 시선을 정면에 두세요. 렌즈 종류에 따라 마크 위치가 달라요. 이 도구는 12시와 6시에 세로선이 있는 아큐브 난시용 디자인을 가정해요.</p>
-  <h3>2. 빛과 배율을 조절해요</h3>
+  <h3>2. 선명도와 촬영 방법을 확인해요</h3>
+  <p>홍채 경계가 뚜렷할수록 막대가 채워져요. 초점이 흐리면 휴대폰을 조금 뒤로 움직여 보세요. 홍채 지름은 원본 영상에서 차지하는 크기예요. 선명도와 픽셀 수만으로 마크가 보인다고 판단할 수 없어요.</p>
+  <p>연속 촬영을 누르고 잠시 정면을 유지하세요. 영상 최대 7장과 지원되는 기기에서 촬영한 사진 한 장을 비교해요. 흔들림과 반사를 살펴 한 장을 고르고 눈을 찾아 확대해요. 화면 고정은 현재 영상 한 장을 사용해요.</p>
+  <p>사진이 흐리면 기본 카메라로 촬영을 눌러 플래시를 끄고 찍으세요. 브라우저에 따라 사진 선택 창이 열릴 수 있어요. 다른 눈이 확대되면 눈 선택을 눌러 원하는 홍채를 짚으세요. 새 눈을 고르면 이전 표시가 지워져요.</p>
+  <h3>3. 빛과 배율을 조절해요</h3>
   <p>부드러운 실내 조명 아래에서 눈이 선명해지는 거리를 먼저 찾으세요. 실시간 화면에서 눈을 누르면 중앙으로 이동해요. 한 손가락으로 밀거나 두 손가락으로 확대해도 돼요.</p>
   <p>왼쪽과 오른쪽 화면 조명을 번갈아 시험해 보세요. 반사광이 마크와 겹치면 꺼 주세요. 미세 대비와 흑백 대비는 원본에서 명암 차이를 강조해요. 고정 후 원본만 보기를 누르면 표시선과 필터를 잠시 숨겨요. 디지털 확대는 해상도를 높이지 않아요.</p>
-  <h3>3. 실제 선인지 확인해요</h3>
+  <h3>4. 실제 선인지 확인해요</h3>
   <p>자동 포착은 두 마크와 눈의 상대 위치가 연속 4장 이상 안정된 경우에만 화면을 고정해요. 고정 후에도 실제 마크인지 확인해야 해요. 한 장의 후보는 원본과 비교한 뒤에만 사용하세요. 반사광과 속눈썹도 선처럼 보일 수 있어요.</p>
   <p>직접 고정할 수도 있어요. 위아래가 모두 보이면 12시와 6시를, 아래만 보이면 렌즈 중심 + 6시를 선택하고 렌즈 외곽을 참고해 중심을 직접 지정하세요. 외곽이 안 보이면 중심을 추측하지 마세요. 동공 + 6시는 비교용이며 렌즈 회전각으로 표시하지 않아요. 점을 길게 누르거나 끌면 확대경이 보여요. 마크가 안 보이면 추측해서 찍지 마세요.</p>
-  <h3>4. 각도의 기준을 확인해요</h3>
+  <h3>5. 각도의 기준을 확인해요</h3>
   <p>두 눈의 홍채가 원본에서 반복 검출되면 두 중심을 잇는 선으로 기울기를 추정해요. 한쪽만 보이면 화면 수직 기준의 미보정 영상각으로만 표시해요. 움직임 센서는 가능할 때 흔들린 프레임을 제외하는 데 사용해요. 양쪽 동공이 보이는 사진은 수평선을 직접 지정할 수도 있어요. 고개를 돌리거나 올려다본 사진은 정면에서 다시 찍으세요.</p>
   <p class="notice">점안액이나 염색약을 넣지 마세요. 눈 가까이에서 플래시를 비추지 마세요. 이 실험은 세극등 검사를 대체하지 않아요. 동공 중심과 렌즈 중심이 다르거나 시선이 비스듬하면 오차가 커질 수 있어요.</p>
   <button id="helpDone" class="primary">확인</button>
@@ -433,6 +471,40 @@ const Vision = (() => {
     if(rival&&rival.q>.72*top.q)return null;
     return top;
   }
+  // A dimensionless edge-spread estimate on unfiltered pixels. Measure a
+  // coherent edge, rather than counting high-frequency noise as sharpness.
+  const spokes=[...radials(13,-36,36),...radials(13,144,216),...radials(11,63,117)];
+  function focus(im,eye) {
+    if(!eye||eye.support<26||eye.score<39)return null;
+    const {x,y,r}=eye,span=clamp(r*.135,5,20),scores=[];
+    let n=0,lights=0,mean=0;
+    for(let dy=.8*r;dy<1.19*r;dy+=2)for(let dx=-.55*r;dx<.55*r;dx+=2){
+      const a=Math.round(x+dx),b=Math.round(y+dy);
+      if(a<0||b<0||a>=im.w||b>=im.h)continue;
+      const i=a+b*im.w; n++; mean+=im.y[i];lights+=!!im.glare?.[i];
+    }
+    for(const [u,v] of spokes){
+      const at=t=>{
+        const a=x+u*(r+t),b=y+v*(r+t);
+        return (cleanSample(im,a,b)*2+cleanSample(im,a-v,b+u)+cleanSample(im,a+v,b-u))*.25;
+      };
+      const base=at(-span),diff=at(span)-base;
+      if(!Number.isFinite(diff)||diff<22)continue;
+      let peak=0;
+      for(let d=1-Math.floor(span);d<span;d++){
+        const l=at(d-1),h=at(d+1);
+        if(l<base+.70*diff&&h>base+.30*diff&&h-l>peak)peak=h-l;
+      }
+      scores.push(clamp((peak-2)/diff,0,1));
+    }
+    if(scores.length<9)return null;
+    scores.sort((a,b)=>a-b);
+    const edge=scores[Math.floor(scores.length*.5)];
+    const glare=n?lights/n:1,light=n?mean/n:0;
+    const level=edge<.29?1:edge<.39?2:edge<.6?3:4;
+    const warning=!n||y+r*1.13>im.h?'눈 아래 잘림':glare>.075?'반사 강함':light<26?'어두움':r<43?'홍채 작음':'';
+    return {edge,level,warning,glare,light};
+  }
   function analyze(im,eye,roll=0) {
     if(!eye)return {reason:'한쪽 눈 전체가 원 안에 들어오도록 맞춰 주세요.'};
     const R=eye.r,center=pupil(im,eye),base={eye,center};
@@ -453,7 +525,7 @@ const Vision = (() => {
     if(!n||brightness/n<26)return {...base,reason:'눈 아래가 어두워요. 실내의 부드러운 빛을 옆에서 받아 보세요.'};
     if(glints/n>.075)return {...base,reason:'아래쪽 반사가 강해요. 조명 방향을 바꿔 보세요.'};
     const lower=mark(im,eye,1,roll),upper=mark(im,eye,-1,roll);
-    if(!lower)return {...base,reason:'6시 마크가 불분명해요. 빛의 방향을 바꾸거나 화면을 고정해 보세요.'};
+    if(!lower)return {...base,reason:'6시 마크가 불분명해요. 조명 방향을 바꿔 다시 촬영해 보세요.'};
     if(upper&&Math.abs(upper.deg-lower.deg)>9)return {...base,reason:'위아래 선이 일치하지 않아요. 정면을 보고 다시 시도해 주세요.'};
     if(!upper&&!center)return {...base,lower,reason:'아래 선 후보만 보여요. 고정 후 중심을 직접 확인해 주세요.'};
     const pair=!!upper,points=pair?[upper,lower]:null;
@@ -497,18 +569,21 @@ const Vision = (() => {
     const values=seq.map(a=>a.line.roll);
     return spread(values)<=2?seq[2].line:null;
   }
-  return {gray,iris,pupil,eyeLine,analyze,mark,angle,repeated,stableRoll,similarity,fitRim};
+  return {gray,iris,pupil,eyeLine,analyze,mark,angle,repeated,stableRoll,similarity,fitRim,focus};
 })();
 
 // Work from a bounded crop of the original image, with an optional wider field for roll.
-function inspect({im,box,wide,scale,t}) {
-  const iris=Vision.iris(im);
+function inspect({im,box,wide,scale,t,overview=false,fast=false}) {
+  const m=Math.min(im.w,im.h);
+  const iris=overview?Vision.iris(im,{x0:im.w*.06,x1:im.w*.94,y0:im.h*.07,y1:im.h*.93,r0:Math.max(11,m*.021),r1:m*.46}):Vision.iris(im);
   if(!iris)return {t,...Vision.analyze(im,null)};
   const toSource=p=>p&&({...p,x:box.x+(p.x+.5)*box.w/im.w,y:box.y+(p.y+.5)*box.h/im.h,r:p.r&&p.r*(box.w/im.w+box.h/im.h)/2});
   const root=toSource(iris);
+  const focus=Vision.focus(im,iris);
+  if(fast||overview)return {t,eye:root,focus};
   const line=wide?Vision.eyeLine(wide,{...root,x:root.x*scale,y:root.y*scale,r:root.r*scale}):null;
   const a=Vision.analyze(im,iris,line?.roll||0);
-  return {...a,t,eye:root,center:toSource(a.center),upper:toSource(a.upper),lower:toSource(a.lower),
+  return {...a,t,focus,eye:root,center:toSource(a.center),upper:toSource(a.upper),lower:toSource(a.lower),
     points:a.points?.map(toSource),line:line?{roll:line.roll,points:[root,{x:line.other.x/scale,y:line.other.y/scale}]}:null};
 }
 </script>
@@ -524,7 +599,10 @@ const raw=surface(),processed=surface(true),mini=surface(true),wide=surface(true
 const clamp=(x,min,max)=>Math.min(max,Math.max(min,x));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 let state='idle',facing='user',mirrored=true,source='camera',stream=null,session=0,raf=0;
-let w=0,h=0,zoom=5,viewportCenter={x:0,y:0},box=null,style='mark',gain=20,lamp='off',useAuto=true;
+let w=0,h=0,zoom=4,viewportCenter={x:0,y:0},box=null,style='mark',gain=20,lamp='off',useAuto=true;
+let burst=null,caption='',receipt='',picking=false,liveZoom=4,lastProbeError=false;
+let previewFrame=-1,frameCallbacks=false,liveBest=null,workerTimer=0;
+const maxShots=7;
 let lastFrame=-1,lastDraw=-1,lastProbe=-1,epoch=0,worker=null,busy=false,samples=[],tracking=null,chosen=null;
 let pts=[],mode='two',method='',baseline=null,horizontal=null,full=false,pending=false;
 let workerAllowed=true, motionAt=-Infinity,motionSpeed=0,motionBadAt=-Infinity,motionRequested=false;
@@ -551,22 +629,56 @@ const tip=(msg,error=false)=>{
   $('guideMsg').classList.toggle('error',error);
 };
 const cameraName=()=>facing==='user'?'전면':'후면';
+function gauge(a){
+  const f=a?.focus,moving=a?.motionBad;
+  const status=moving?'흔들림':f?.warning;
+  $('meter').dataset.level=String(status?1:f?.level||0);
+  $('focusLabel').textContent=status||(!f?(a?'홍채 확인 필요':'선명도 확인 중'):['','초점 흐림','선명도 보통','선명함','매우 선명함'][f.level]);
+  $('dimensions').textContent=w+' × '+h+' px';
+  $('pixels').textContent=a?.eye?'홍채 약 '+Math.round(a.eye.r*2)+' px':w+' × '+h+' px';
+}
+function focusTip(a){
+  if(a.motionBad)return '휴대폰이 흔들려요. 팔을 받치고 잠시 멈춰 주세요.';
+  const f=a.focus;
+  if(!f)return '한쪽 눈을 원 안에 맞춰 주세요. 눈을 누르면 화면 중앙으로 이동해요.';
+  if(f.warning==='반사 강함')return '눈 아래가 빛에 가려져요. 조명 방향을 바꿔 보세요.';
+  if(f.warning==='어두움')return '눈 아래가 어두워요. 부드러운 빛이 옆에서 들어오게 해 주세요.';
+  if(f.warning==='눈 아래 잘림')return '눈 아래까지 보이도록 눈을 화면 가운데에 맞춰 주세요.';
+  if(f.level===1)return '홍채 윤곽이 흐려요. 휴대폰을 조금 뒤로 움직여 초점을 맞춰 보세요.';
+  if(f.warning==='홍채 작음')return '원본에 눈이 작게 찍혔어요. 초점이 유지되면 조금 더 가까이 오세요.';
+  if(a.points)return '위아래 선을 확인 중이에요. 정면을 보고 잠시 멈춰 주세요.';
+  return f.level===2?'거리를 조금씩 바꿔 막대가 더 채워질 때 연속 촬영하세요.':'정면을 보며 연속 촬영을 눌러 주세요. 마크는 촬영 후 확인하세요.';
+}
 const toggle=(id,attr,value)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===value)));
 const hide=(id,v)=>$(id).hidden=!!v;
 function cleanGesture(){gesture=null;pinch=null;glass=null;fingers.clear();}
 function discard(){
-  epoch++;tracking=null;samples=[];lastProbe=-1;lastFrame=-1;
+  epoch++;tracking=null;samples=[];lastProbe=-1;lastFrame=-1;liveBest=null;
+  if(state==='live')gauge(null);
   if(!busy&&state!=='live')alloc(frame.canvas,1,1);
-  $('repeat').textContent=useAuto?'두 마크가 안정되면 화면 고정':'직접 화면을 고정해 주세요';
+  $('repeat').textContent=useAuto?'두 마크가 안정되면 화면 고정':'연속 촬영 또는 화면 고정';
 }
 function resetPoints(){
-  plain=false;
+  plain=false;picking=false;
   pts=[];chosen=null;method='';horizontal=null;baseline=null;full=false;mode='two';pending=false;stillPose=null;rim=null;rimCircle=null;
   cleanGesture();
 }
 function showUI(){
   const idle=state==='idle',loading=state==='loading',live=state==='live',still=state==='frozen',on=live||still;
   const photo=still&&source==='photo';
+  const locked=!!burst;
+  hide('quality',!on);hide('receipt',!still||!receipt);$('receipt').textContent=receipt;
+  hide('burst',!live);hide('progressTrack',!locked);
+  hide('nativeRow',loading||locked||still);
+  hide('eyePick',!still);hide('measurement',!still||picking);
+  $('selectEye').textContent=picking?'선택 취소':'눈 선택';
+  $('selectEye').setAttribute('aria-pressed',String(picking));
+  $('selectEye').disabled=!!horizontal||!!rim||pending;
+  $('fitEye').disabled=!!horizontal||!!rim||pending||picking||!stillPose?.eye;
+  $('burstText').textContent=locked?(burst.still?'사진 확인 중':burst.n+' / '+maxShots+'장'):'연속 촬영';
+  for(const id of ['burst','freeze','switch','auto'])$(id).disabled=locked;
+  for(const btn of $('lights').querySelectorAll('button'))btn.disabled=locked;
+  $('nativeFile').setAttribute('capture',facing);
   document.body.classList.toggle('sidelight',live&&lamp!=='off'&&facing==='user');
   $('stage').className=state;
   hide('awake',!idle);hide('beta',on);hide('mirror',!on);hide('hud',!on);
@@ -574,25 +686,25 @@ function showUI(){
   hide('again',!still);hide('freeze',!live);hide('stop',idle);hide('switch',loading||photo);
   $('switch').setAttribute('aria-label',(facing==='user'?'후면':'전면')+' 카메라로 전환');
   $('againText').textContent=photo?cameraName()+' 카메라 켜기':'다시 촬영';
-  hide('openPhoto',live||loading);hide('measurement',!still);hide('scanRow',still);hide('lightRow',still||facing==='environment');
-  hide('compare',!on||horizontal||!!rim);
+  hide('openPhoto',live||loading);hide('scanRow',still);hide('lightRow',still||facing==='environment');
+  hide('compare',!on||horizontal||!!rim||picking||locked);
   $('compare').textContent=plain?'표시 복귀':'원본만 보기';
   $('compare').setAttribute('aria-pressed',String(plain));
-  $('stream').textContent=live?cameraName()+' · 실시간':photo?'사진':still?(method==='auto'?'자동 포착':'화면 고정'):loading?'연결 중':'촬영 준비';
-  $('mirror').disabled=!!horizontal;
+  $('stream').textContent=live?cameraName()+(locked?' · 촬영 중':' · 실시간'):still?caption:loading?'연결 중':'촬영 준비';
+  $('mirror').disabled=!!horizontal||locked;
   $('mirror').setAttribute('aria-pressed',String(mirrored));
   $('mirror').textContent=mirrored?'거울 보기 ✓':'거울 보기';
-  $('centerView').disabled=!!horizontal;
-  $('zoom').disabled=!!horizontal;
-  $('stage').setAttribute('aria-busy',String(loading));
+  $('centerView').disabled=!!horizontal||picking||locked;
+  $('zoom').disabled=!!horizontal||picking||locked;
+  $('stage').setAttribute('aria-busy',String(loading||locked||pending));
   $('gain').value=style==='raw'?0:gain;
   $('gainText').textContent=style==='raw'?'0':(gain>0?'+':'')+gain;
   $('gain').disabled=style==='raw';
   $('zoom').value=zoom;$('scale').textContent=zoom+'×';
   toggle('lights','light',lamp);toggle('filters','style',style);
   $('light').className=lamp;hide('light',!live||facing!=='user'||lamp==='off'||!!glass);
-  const message=still?'고정한 사진도 확대할 수 있어요. 한 손가락으로 화면을 밀어 이동하세요.':
-    lamp!=='off'?'전면 촬영 시 화면 한쪽이 밝아져요. 눈이 부시거나 반사가 강하면 꺼 주세요.':live?'눈을 누르면 확대 중심이 이동해요. 두 손가락으로 배율을 조절하세요.':'';
+  const message=still?'마크 강조는 잡음을 줄이고 명암 차이를 키워요. 원본만 보기로 실제 선인지 확인하세요.':
+    lamp!=='off'?'전면 촬영 시 화면 한쪽이 밝아져요. 눈이 부시거나 반사가 강하면 꺼 주세요.':live?'선명도는 홍채 경계로 추정해요. 연속 촬영은 영상 최대 7장과 지원 기기의 사진 한 장을 비교해요.':'';
   hide('viewTip',!message);$('viewTip').textContent=message;
   if(still)readout();
 }
@@ -615,7 +727,7 @@ function resize(){
   const nw=Math.round(b.width*d),nh=Math.round(b.height*d);
   if(nw===view.width&&nh===view.height)return;
   view.width=overlay.width=nw;view.height=overlay.height=nh;
-  if(state==='live')discard();
+  if(state==='live'&&!burst)discard();
   draw();
 }
 function alloc(c,width,height){
@@ -628,10 +740,31 @@ function luma(ctx,src,b,limit){
   alloc(ctx.canvas,W,H);ctx.drawImage(src,b.x,b.y,b.w,b.h,0,0,W,H);
   return Vision.gray(ctx.getImageData(0,0,W,H).data,W,H);
 }
-// Display-only local contrast enhancement. Shadow lift leaves saturated whites unchanged.
+// Display only. Soft range weighting suppresses grain without mixing across
+// large edges or filling specular highlights. Detection never sees this buffer.
+const rangeWeights=Float32Array.from({length:256},(_,d)=>Math.exp(-d*d/242));
+let smoothBuffer=new Uint8Array(0);
+function smoothLuma(src,glare,W,H){
+  if(smoothBuffer.length<src.length)smoothBuffer=new Uint8Array(src.length);
+  const dst=smoothBuffer.subarray(0,src.length);
+  dst.set(src);
+  const offsets=[-1,1,-W,W,-W-1,-W+1,W-1,W+1];
+  for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){
+    const k=j*W+i,c=src[k];if(glare[k])continue;
+    let sum=2*c,n=2;
+    for(let q=0;q<8;q++){
+      const l=k+offsets[q];if(glare[l])continue;
+      const d=rangeWeights[Math.abs(c-src[l])]*(q<4?1:.6);
+      sum+=d*src[l];n+=d;
+    }
+    dst[k]=Math.round(sum/n);
+  }
+  return dst;
+}
 let sums=new Float64Array(0);
 function markView(ctx,W,H){
-  const img=ctx.getImageData(0,0,W,H),d=img.data,{y,glare}=Vision.gray(d,W,H);
+  const img=ctx.getImageData(0,0,W,H),d=img.data,s=Vision.gray(d,W,H),glare=s.glare;
+  const y=smoothLuma(s.y,glare,W,H);
   const nx=Math.max(2,Math.min(10,Math.round(W/40))),ny=Math.max(2,Math.min(10,Math.round(H/40)));
   const maps=[];
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
@@ -644,20 +777,21 @@ function markView(ctx,W,H){
     maps.push(map);
   }
   const at=(x,z,v)=>maps[clamp(z,0,ny-1)*nx+clamp(x,0,nx-1)][v];
+  const dirs=[1,W,W+1,1-W];
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){
     const k=j*W+i,v=y[k],p=k*4;
     if(glare[k]){d[p]=d[p+1]=d[p+2]=v;continue;}
     const gx=(i+.5)*nx/W-.5,gy=(j+.5)*ny/H-.5,a=Math.floor(gx),b=Math.floor(gy),u=gx-a,t=gy-b;
     const local=(1-t)*((1-u)*at(a,b,v)+u*at(a+1,b,v))+t*((1-u)*at(a,b+1,v)+u*at(a+1,b+1,v));
     let ridge=0;
-    for(const step of [1,2,3])for(const [dx,dy] of [[step,0],[0,step],[step,step],[step,-step]]){
-      if(i-dx<0||i+dx>=W||j-Math.abs(dy)<0||j+Math.abs(dy)>=H)continue;
-      const l=k-dy*W-dx,r=k+dy*W+dx;
+    for(let step=1;step<=3;step++)for(let q=0;q<4;q++){
+      if(i<step||i+step>=W||j<step||j+step>=H)continue;
+      const l=k-step*dirs[q],r=k+step*dirs[q];
       if(glare[l]||glare[r])continue;
       const left=v-y[l],right=v-y[r];
       if(left*right>0){const q=Math.sign(left)*Math.min(Math.abs(left),Math.abs(right));if(Math.abs(q)>Math.abs(ridge))ridge=q;}
     }
-    const result=clamp(.55*v+.45*local+clamp(ridge*1.15,-28,28)+gain*v*(255-v)/15500,0,255);
+    const result=clamp(.55*v+.45*local+clamp(ridge*1.05*Math.min(1,Math.abs(ridge)/8),-24,24)+gain*v*(255-v)/15500,0,255);
     d[p]=d[p+1]=d[p+2]=result;
   }
   ctx.putImageData(img,0,0);
@@ -721,7 +855,7 @@ function picture(){
 function annotate(){
   const W=overlay.width,H=overlay.height;
   pen.clearRect(0,0,W,H);
-  if(!box||plain)return;
+  if(!box||plain||picking)return;
   const d=W/$('stage').getBoundingClientRect().width;
   const color='#92ffe2',orange='#ffd071';
   const line=(a,b,col,dash=false)=>{
@@ -807,22 +941,31 @@ function draw(){
 }
 function release(){
   cancelAnimationFrame(raf);
+  if(frameCallbacks&&video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(frameCallbacks);
+  frameCallbacks=false;previewFrame=-1;
   if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
   video.pause();video.srcObject=null;
 }
-function stopCapture(msg='',error=false){
-  session++;release();discard();resetPoints();
-  state='idle';w=h=0;lamp='off';source='camera';mirrored=facing==='user';
+function endAnalysis(){
+  epoch++;clearTimeout(workerTimer);busy=false;
   if(worker){worker.terminate();worker=null;}
-  busy=false;
+}
+function endBurst(){
+  if(burst)clearTimeout(burst.timer);
+  burst=null;
+}
+function stopCapture(msg='',error=false){
+  session++;endBurst();endAnalysis();release();discard();resetPoints();
+  receipt=caption='';liveBest=null;lastProbeError=false;zoom=liveZoom;
+  state='idle';w=h=0;lamp='off';source='camera';mirrored=facing==='user';
   for(const c of [frame,raw,mini,wide,processed])alloc(c.canvas,1,1);
-  sums=new Float64Array(0);
-  $('file').value='';
+  sums=new Float64Array(0);smoothBuffer=new Uint8Array(0);
+  $('file').value='';$('nativeFile').value='';
   showUI();draw();tip(msg||cameraName()+' 카메라로 시작해요. 눈을 정면에서 촬영해 주세요.',error);
 }
 function sizeSource(W,H){
   w=W;h=H;viewportCenter={x:w/2,y:h/2};box=rect();discard();
-  $('pixels').textContent=w+' × '+h+' px';
+  gauge(null);
 }
 async function camera(side){
   if(state==='loading')return;
@@ -834,7 +977,8 @@ async function camera(side){
     stopCapture('Safari나 Chrome에서 HTTPS 주소를 직접 열어 주세요. 사진으로도 확인할 수 있어요.',true);return;
   }
   try{
-    const media=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{exact:side},width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30,max:60}}});
+    const constraints={facingMode:{exact:side},width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30,max:60}};
+    const media=await navigator.mediaDevices.getUserMedia({audio:false,video:constraints});
     if(id!==session){media.getTracks().forEach(t=>t.stop());return;}
     stream=media;
     const track=media.getVideoTracks()[0],settings=track.getSettings?.()||{};
@@ -847,12 +991,21 @@ async function camera(side){
       stopCapture('이 브라우저에서는 카메라 방향을 확인할 수 없어요. 사진 열기를 이용해 주세요.',true);return;
     }
     track.addEventListener('ended',()=>{if(id===session&&state==='live')stopCapture('카메라 연결이 끊겼어요. 다시 켜 주세요.',true);});
-    try{if(track.getCapabilities?.().focusMode?.includes('continuous'))track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});}catch{}
+    // applyConstraints replaces earlier preferences. Keep resolution and facing.
+    try{if(track.getCapabilities?.().focusMode?.includes('continuous'))track.applyConstraints({...constraints,advanced:[{focusMode:'continuous'}]}).catch(()=>{});}catch{}
     video.srcObject=media;video.muted=true;await video.play();
     if(id!==session)return;
     if(!video.videoWidth)throw new Error('empty video');
     state='live';lastDraw=-1;sizeSource(video.videoWidth,video.videoHeight);
-    showUI();resize();draw();tip('화면에서 한쪽 눈을 누르고, 양쪽 눈이 카메라 원본에 들어오게 정면을 봐 주세요.');
+    showUI();resize();draw();tip('화면에서 한쪽 눈을 누르고 카메라를 정면으로 봐 주세요.');
+    if(video.requestVideoFrameCallback){
+      const next=(t,meta)=>{
+        if(id!==session||state!=='live')return;
+        previewFrame=meta.presentedFrames??meta.mediaTime;
+        frameCallbacks=video.requestVideoFrameCallback(next);
+      };
+      frameCallbacks=video.requestVideoFrameCallback(next);
+    }
     raf=requestAnimationFrame(loop);
   }catch(e){
     if(id!==session)return;
@@ -864,50 +1017,188 @@ async function camera(side){
 function loop(t){
   if(state!=='live')return;
   raf=requestAnimationFrame(loop);
-  if(video.readyState<2||!video.videoWidth)return;
-  if(w!==video.videoWidth||h!==video.videoHeight){resetPoints();sizeSource(video.videoWidth,video.videoHeight);}
-  if(t-lastDraw>=(style==='raw'?28:48)){
+  if(video.readyState<2||!video.videoWidth||burst?.still)return;
+  if(w!==video.videoWidth||h!==video.videoHeight){
+    if(burst)cancelSeries('카메라 크기가 바뀌었어요. 정면에 맞춰 다시 촬영해 주세요.');
+    resetPoints();sizeSource(video.videoWidth,video.videoHeight);
+    draw();
+  }
+  if(t-lastDraw>=(style==='raw'?28:burst?105:65)){
     lastDraw=t;draw();
   }
-  if(useAuto&&!busy&&!fingers.size&&box&&t-lastProbe>190&&lastFrame!==video.currentTime){
-    lastFrame=video.currentTime;lastProbe=t;probe(false);
+  const token=previewFrame!==-1?previewFrame:video.currentTime;
+  const interval=burst?110:useAuto?205:260;
+  if(!busy&&!fingers.size&&box&&t-lastProbe>=interval&&lastFrame!==token&&(burst||!lastProbeError)){
+    lastFrame=token;lastProbe=t;probe(false);
   }
 }
 function saveFrame(ctx,src){
   alloc(ctx.canvas,w,h);ctx.drawImage(src,0,0,w,h);
 }
 function enterStill(){
-  state='frozen';release();lamp='off';cleanGesture();lastProbe=-1;
-  epoch++;samples=[];
-  if(worker){worker.terminate();worker=null;}
-  busy=false;
+  state='frozen';endBurst();endAnalysis();release();lamp='off';cleanGesture();lastProbe=-1;
+  samples=[];liveBest=null;
   alloc(frame.canvas,1,1);
   showUI();draw();
 }
 function freeze(){
-  if(state!=='live'||video.readyState<2)return;
-  const captureMotion=motionState();
-  if(captureMotion.bad){tip('휴대폰이 움직이고 있어요. 잠시 멈춘 뒤 화면을 고정해 주세요.',true);return;}
-  saveFrame(raw,video);const line=null;
-  resetPoints();tracking=null;baseline=line?{...line,kind:'auto'}:null;
-  enterStill();probe(true);
+  if(burst||state!=='live'||video.readyState<2)return;
+  const motion=motionState();
+  if(motion.bad){tip('휴대폰이 움직이고 있어요. 멈춘 뒤 다시 눌러 주세요.',true);return;}
+  saveFrame(raw,video);resetPoints();tracking=null;
+  caption='화면 고정';receipt='실시간 영상 한 장';
+  enterStill();probe(true,{fit:true,motion});
 }
-async function fileIn(file){
-  if(!file||state==='loading')return;
-  stopCapture();source='photo';const id=session;state='loading';showUI();tip('사진을 기기 안에서 열고 있어요.');
-  const url=URL.createObjectURL(file);
+// The viewing crop is independent of the search. At high digital zoom,
+// keep a margin around the iris. For an overview, re-read the detected
+// eye from the full-resolution source before searching for thin lines.
+function around(p,d,W=w,H=h){
+  const side=Math.min(W,H,Math.max(1,Math.round(d)));
+  return {x:clamp(Math.round(p.x-side/2),0,W-side),y:clamp(Math.round(p.y-side/2),0,H-side),w:side,h:side};
+}
+function searchArea(){
+  const m=Math.min(w,h),b=box;
+  const side=clamp(Math.max(b.w,b.h),Math.max(340,m*.23),Math.max(580,m*.4));
+  return around({x:b.x+b.w/2,y:b.y+b.h/2},side);
+}
+function fitToEye(eye){
+  if(!eye||!eye.r||!view.width||!view.height)return;
+  const fit=Math.max(view.width/w,view.height/h);
+  zoom=clamp(Math.round(4*.58*Math.min(view.width,view.height)/(2*eye.r*fit))/4,1,12);
+  viewportCenter={x:eye.x,y:eye.y};
+  $('scale').textContent=zoom+'×';$('zoom').value=zoom;
+  draw();
+}
+async function decodePhoto(blob){
+  const url=URL.createObjectURL(blob);
   try{
     const im=new Image();
     im.src=url;await im.decode();
-    if(id!==session)return;
     if(!im.naturalWidth||!im.naturalHeight)throw new Error('unreadable');
-    const ratio=Math.min(1,4096/Math.max(im.naturalWidth,im.naturalHeight),Math.sqrt(12500000/(im.naturalWidth*im.naturalHeight)));
+    return im;
+  }finally{URL.revokeObjectURL(url);}
+}
+function loadPixels(im){
+  const W=im.naturalWidth,H=im.naturalHeight;
+  // Keep a 4032 × 3024 photo intact and bound canvas memory on mobile.
+  const ratio=Math.min(1,4096/Math.max(W,H),Math.sqrt(12500000/(W*H)));
+  const a=Math.round(W*ratio),b=Math.round(H*ratio);
+  alloc(raw.canvas,a,b);raw.drawImage(im,0,0,a,b);
+  if(ratio<1)receipt+=' · 원본 '+W+' × '+H+' 축소';
+  sizeSource(a,b);
+}
+async function fileIn(file,native=false){
+  if(!file||state==='loading')return;
+  stopCapture();source='photo';const id=session;state='loading';showUI();tip('사진을 기기 안에서 열고 있어요.');
+  try{
+    const im=await decodePhoto(file);
+    if(id!==session)return;
     source='photo';mirrored=false;zoom=1;
-    sizeSource(Math.round(im.naturalWidth*ratio),Math.round(im.naturalHeight*ratio));
-    saveFrame(raw,im);enterStill();probe(true);
+    caption=native?'기본 카메라':'사진';receipt='사진 한 장 · 좌우 반전 여부를 확인하세요';
+    loadPixels(im);enterStill();probe(true,{fit:true,overview:true});
   }catch{
     if(id===session)stopCapture('사진을 열지 못했어요. JPG, PNG 또는 WebP 사진으로 다시 시도해 주세요.',true);
-  }finally{URL.revokeObjectURL(url);$('file').value='';}
+  }finally{if(id===session){$('file').value='';$('nativeFile').value='';}}
+}
+// Compare original frames. Never average moving marks or use a filtered
+// image as evidence. Retain just the current frame and the best one.
+function qualityRank(a){
+  if(a.motionBad)return -Infinity;
+  if(!a.focus||!a.eye)return -2;
+  const f=a.focus;
+  const sampling=Math.min(1.55,Math.sqrt(a.eye.r/65));
+  return f.edge*sampling*(1-Math.min(.6,f.glare*4))-(f.warning ? .45 : 0);
+}
+function beginSeries(){
+  if(burst||state!=='live'||video.readyState<2)return;
+  const prior=tracking?.eye;
+  endAnalysis();discard();cleanGesture();plain=false;
+  const s=burst={n:0,best:null,still:false,ref:prior,area:searchArea(),start:performance.now()};
+  $('progress').style.width='0%';showUI();tip('한쪽 눈을 정면에 두고 촬영이 끝날 때까지 움직이지 마세요.');
+  s.timer=setTimeout(()=>{if(s===burst)endSeries(s);},2800);
+}
+function cancelSeries(msg){
+  endBurst();endAnalysis();discard();alloc(raw.canvas,1,1);
+  showUI();tip(msg,true);
+}
+function consider(s,a){
+  if(s!==burst||s.still)return;
+  s.n++;gauge(a);tracking=a;annotate();
+  $('burstText').textContent=s.n+' / '+maxShots+'장';
+  $('progress').style.width=(s.n*90/maxShots)+'%';
+  const rank=qualityRank(a);
+  if(rank>(s.best?.rank??-Infinity)){
+    saveFrame(raw,frame.canvas);
+    s.best={a,rank,n:s.n};
+  }
+  if(s.n>=maxShots||performance.now()-s.start>2300)endSeries(s);
+}
+function bounded(job,ms){
+  let timer;
+  const expiry=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('timeout')),ms);});
+  return Promise.race([job,expiry]).finally(()=>clearTimeout(timer));
+}
+async function tryPhoto(s){
+  // Only after an explicit press. Unsupported flash control or a back
+  // camera without an off mode means we keep the video burst instead.
+  const track=stream?.getVideoTracks()[0];
+  if(!track||typeof window.ImageCapture!=='function')return null;
+  const cam=new window.ImageCapture(track);
+  if(!cam.getPhotoCapabilities||!cam.takePhoto)return null;
+  const caps=await cam.getPhotoCapabilities();
+  if(s!==burst||motionState().bad)return null;
+  const modes=caps.fillLightMode;
+  if(!modes?.includes('off')&&!(facing==='user'&&modes?.length===0))return null;
+  const settings={fillLightMode:'off'};
+  const W=caps.imageWidth?.max,H=caps.imageHeight?.max;
+  if(W>0&&H>0&&Number.isFinite(W+H)){
+    const k=Math.min(1,4096/Math.max(W,H),Math.sqrt(12500000/(W*H)));
+    settings.imageWidth=Math.round(W*k);settings.imageHeight=Math.round(H*k);
+  }
+  const blob=await cam.takePhoto(settings);
+  if(s!==burst||motionState().bad)return null;
+  const im=await decodePhoto(blob);
+  if(s!==burst)return null;
+  const pw=im.naturalWidth,ph=im.naturalHeight;
+  if((pw>ph)!==(w>h)||pw*ph>32000000)return null;
+  const anchor=s.best?.a.eye||s.ref||{x:s.area.x+s.area.w/2,y:s.area.y+s.area.h/2};
+  const scale=Math.min(pw/w,ph/h);
+  const center={x:pw/2+(anchor.x-w/2)*scale,y:ph/2+(anchor.y-h/2)*scale};
+  const region=around(center,Math.max(s.area.w,anchor.r?anchor.r*4.6:0)*scale,pw,ph);
+  const a=inspect({im:luma(mini,im,region,720),box:region,fast:true});
+  if(!a.eye||!a.focus)return null;
+  if(dist(a.eye,center)>1.25*a.eye.r)return null;
+  if(anchor.r&&(a.eye.r<.65*anchor.r*scale||a.eye.r>1.6*anchor.r*scale))return null;
+  return {im,a,rank:qualityRank(a)};
+}
+async function endSeries(s){
+  if(s!==burst||s.still)return;
+  clearTimeout(s.timer);endAnalysis();s.still=true;showUI();
+  if(!s.best){
+    cancelSeries(s.n?'흔들림이 커서 고르지 못했어요. 팔을 받치고 다시 촬영하세요.':'영상이 멈췄어요. 다시 촬영하거나 기본 카메라를 이용하세요.');
+    return;
+  }
+  // Release the scratch video canvas before decoding a large camera photo.
+  alloc(frame.canvas,1,1);
+  let photo=null;
+  try{photo=await bounded(tryPhoto(s),3200);}catch{}
+  if(burst!==s||state!=='live')return;
+  const take=!!photo&&photo.rank>s.best.rank;
+  const selected=take?photo.a:s.best.a;
+  receipt='영상 '+s.n+'장'+(photo?' + 사진 1장':'')+' · '+(take?'정지 사진 선택':(s.best.n+'번째 프레임 선택'));
+  if(!selected.focus)receipt='선명도 비교 불가 · '+s.best.n+'번째 프레임 표시';
+  caption=take?'정지 사진':'연속 촬영';
+  const motion={available:selected.motionAvailable,bad:false};
+  resetPoints();tracking=null;
+  if(take){
+    try{loadPixels(photo.im);}catch{stopCapture('사진이 너무 커서 열 수 없어요. 화면 고정이나 사진 열기를 이용하세요.',true);return;}
+  }
+  const k=take?w/photo.im.naturalWidth:1;
+  const e=selected.eye;
+  const ref=e&&selected.focus?{x:e.x*k,y:e.y*k,r:e.r*k}:null;
+  if(ref)viewportCenter={x:ref.x,y:ref.y};
+  enterStill();
+  probe(true,{fit:true,region:ref?around(ref,ref.r*3.5):s.area,motion});
 }
 function autoCount(){
   if(!tracking?.points)return 0;
@@ -919,56 +1210,84 @@ function autoCount(){
   }
   return n;
 }
-function resultOfProbe(a,still){
-  tracking=a;
-  $('pixels').textContent=a.eye?'홍채 지름 약 '+Math.round(a.eye.r*2)+' px':w+' × '+h+' px';
+function resultOfProbe(a,still,options){
+  if(burst&&!still){consider(burst,a);return;}
+  tracking=a;gauge(a);
   if(still){
-    pending=false;chosen=a.points?a:null;stillPose=a;
+    pending=false;stillPose=a;
+    const blurry=a.focus?.level===1;
+    chosen=a.points&&a.focus&&!blurry&&!a.focus.warning?a:null;
     if(a.line&&!baseline)baseline={...a.line,kind:'single'};
     if(baseline?.kind==='auto'&&(!a.eye||dist(a.eye,baseline.points[0])>.25*a.eye.r))baseline=null;
-    if(chosen){mode=a.pair?'two':'one';tip('점선은 후보예요. 원본만 보기를 눌러 위치를 확인해 주세요.');}
+    if(options.fit&&a.eye&&a.focus)fitToEye(a.eye);
+    if(blurry){
+      tracking={...a,lower:null,upper:null,points:null};
+      tip('홍채 윤곽이 흐려요. 원본을 확인하고 거리를 조금 바꿔 다시 촬영하세요.');
+    }else if(a.eye&&(!a.focus||a.focus.warning)){
+      tracking={...a,lower:null,upper:null,points:null};
+      tip(!a.focus?'홍채 경계가 불확실해요. 다른 사진을 선택하거나 다시 촬영하세요.':focusTip(a));
+    }else if(chosen){mode='two';tip('점선은 후보예요. 원본만 보기를 눌러 위치를 확인해 주세요.');}
     else if(a.lower){
       mode='lens';tip('6시 후보만 보여요. 렌즈 외곽을 보고 중심을 직접 지정하세요. 중심이 안 보이면 각도를 확정하지 마세요.');
-    }else tip(a.reason+' 보이는 점만 직접 지정하세요.');
-    readout();annotate();return;
+    }else if(!a.eye){
+      if(options.overview){picking=full=true;draw();}
+      tip(picking?'사진에서 원하는 눈의 홍채 가운데를 눌러 주세요.':'눈 선택을 눌러 홍채 가운데를 짚어 주세요.');
+    }else tip(a.reason);
+    showUI();annotate();return;
   }
+  tip(focusTip(a));annotate();
+  if(!useAuto)return;
   samples.push(a);if(samples.length>6)samples.shift();
   const stable=Vision.stableRoll(samples),count=autoCount();
   $('repeat').textContent=count?'선 후보가 '+count+'장에 보여요':stable?'양쪽 눈으로 수평 추정 중':'두 마크가 안정되면 화면 고정';
-  tip(a.motionBad?'휴대폰 흔들림이 감지됐어요. 잠시 멈춰 주세요.':a.eye&&!a.poseOK?'정면 시선을 유지하고 눈을 충분히 떠 주세요.':a.reason);annotate();
-  if(!fingers.size&&Vision.repeated(samples)){
-    saveFrame(raw,frame.canvas);resetPoints();
-    chosen=a;mode='two';method='auto';stillPose=a;
-    baseline=stable?{...stable,kind:'auto'}:null;
-    enterStill();
-    tip('두 마크가 여러 장에 반복돼 고정했어요. 원본에서 확인 후 후보를 사용하세요.');
+  // The selected source and its coordinates must always be from the same frame.
+  const group=samples.slice(-4);
+  if(!a.pair||!a.poseOK||a.motionBad||!a.focus||a.focus.level<2)liveBest=null;
+  else if(!group.includes(liveBest)||qualityRank(a)>qualityRank(liveBest)){
+    saveFrame(raw,frame.canvas);liveBest=a;
+  }
+  if(!fingers.size&&liveBest&&group.every(v=>v.focus?.level>=2&&!v.focus.warning)&&Vision.repeated(samples)){
+    const best=liveBest;resetPoints();tracking=best;gauge(best);
+    chosen=best;mode='two';method='auto';stillPose=best;
+    baseline=stable&&best.line?{...best.line,kind:'auto'}:null;
+    caption='자동 포착';receipt='연속 4장에서 위아래 마크 후보 확인';
+    enterStill();fitToEye(best.eye);
+    tip('두 마크가 여러 장에 반복됐어요. 원본에서 확인 후 후보를 사용하세요.');
   }
 }
-function probe(still){
-  if(!box||busy||horizontal||rim)return;
+function probe(still,options={}){
+  if(!box||busy||horizontal||rim||picking)return;
   const rev=epoch;
-  if(still){pending=true;tip('원본에서 눈과 마크를 찾고 있어요.');readout();}
+  if(still){pending=true;tip('원본에서 눈과 마크를 찾고 있어요.');showUI();}
   busy=true;
   function failure(){
-    busy=false;
+    clearTimeout(workerTimer);busy=false;
     if(rev!==epoch)return;
     pending=false;
-    if(!still){useAuto=false;$('auto').checked=false;discard();}
+    if(burst){cancelSeries('연속 촬영에 실패했어요. 화면 고정이나 기본 카메라를 이용하세요.');return;}
+    if(!still){lastProbeError=true;useAuto=false;$('auto').checked=false;discard();}
     tip('자동 탐색을 실행하지 못했어요. 화면을 고정하고 직접 지정해 주세요.',true);
-    if(still)readout();
+    showUI();
   }
   try{
     if(!still)saveFrame(frame,video);
     const src=still?raw.canvas:frame.canvas;
-    const b={...box};
-    const im=luma(mini,src,b,520);
-    const fullImage=luma(wide,src,{x:0,y:0,w,h},1050);
-    const task={im,box:b,wide:fullImage,scale:fullImage?fullImage.w/w:1,t:performance.now()};
-    const motion=still?{available:false,bad:false}:motionState(task.t);
+    const b=options.region||burst?.area||(options.overview?{x:0,y:0,w,h}:searchArea());
+    const im=luma(mini,src,b,options.overview?820:still?760:560);
+    const fast=!still&&(!!burst||!useAuto);
+    const fullImage=fast||options.overview?null:luma(wide,src,{x:0,y:0,w,h},1050);
+    const task={im,box:b,wide:fullImage,scale:fullImage?fullImage.w/w:1,t:performance.now(),overview:options.overview,fast};
+    const motion=options.motion||(still?{available:false,bad:false}:motionState(task.t));
     function done(result){
-      busy=false;
+      clearTimeout(workerTimer);busy=false;
       if(rev!==epoch)return;
-      resultOfProbe({...result,motionBad:motion.bad,motionAvailable:motion.available},still);
+      if(still&&options.overview&&result.eye&&result.eye.support>=26&&result.eye.score>=39){
+        const r=result.eye;
+        probe(true,{...options,overview:false,region:around(r,Math.max(140,r.r*3.5))});
+        return;
+      }
+      if(options.overview&&result.eye)result={reason:'홍채를 찾지 못했어요.'};
+      resultOfProbe({...result,motionBad:motion.bad,motionAvailable:motion.available},still,options);
     }
     if(!worker&&workerAllowed&&typeof Worker!=='undefined'){
       const js=$('vision').textContent+'\nself.onmessage=e=>postMessage(inspect(e.data));';
@@ -976,22 +1295,25 @@ function probe(still){
       try{worker=new Worker(url);}catch{workerAllowed=false;}finally{URL.revokeObjectURL(url);}
     }
     if(worker){
-      worker.onmessage=e=>done(e.data);
       const current=worker;
-      worker.onerror=e=>{
-        e.preventDefault();
+      const fallback=()=>{
         if(current!==worker)return;
         worker.terminate();worker=null;workerAllowed=false;
         if(rev!==epoch){busy=false;return;}
         try{done(inspect(task));}catch{failure();}
       };
-      worker.postMessage(task);
+      workerTimer=setTimeout(fallback,3600);
+      worker.onmessage=e=>{if(current===worker)done(e.data);};
+      worker.onerror=e=>{e.preventDefault();fallback();};
+      try{worker.postMessage(task);}catch{fallback();}
     }else done(inspect(task));
   }catch{failure();}
 }
 function readout(){
   const waiting=!!horizontal||!!rim;
-  $('stream').textContent=source==='photo'?'사진':method==='auto'?'자동 포착':'화면 고정';
+  $('stream').textContent=picking?'눈 선택':caption;
+  $('selectEye').disabled=waiting||pending;
+  $('fitEye').disabled=waiting||pending||picking||!stillPose?.eye;
   toggle('modes','mode',mode);
   hide('confirm',!chosen||waiting);
   for(const id of ['undo','clear','search'])$(id).disabled=waiting||pending;
@@ -1004,7 +1326,7 @@ function readout(){
   $('ref').textContent=waiting?'양쪽 동공을 차례로 지정':baseline?(baseline.kind==='auto'?'양쪽 홍채 · 반복 확인':baseline.kind==='single'?'양쪽 홍채 · 단일 영상':'지정한 수평선 기준'):'화면 수직 기준';
   $('basisText').textContent=(baseline?'눈높이 기울기만 보정해요. ':'기울기 보정 없음. ')+(mirrored?'거울 반전을 풀고 계산해요. ':'')+
     (source==='photo'?'사진 파일의 원래 방향 기준이에요. 좌우가 뒤집힌 사진은 방향도 반대예요.':'카메라 원본 기준이에요.');
-  $('qualityText').textContent=source==='photo'?'사진: 촬영 당시 움직임 검증 불가':stillPose?.motionAvailable?'움직임 센서 사용 · 정면 자세는 별도 확인 필요':'움직임 센서 미확인 · 영상 기준';
+  $('qualityText').textContent=source==='photo'?'사진 촬영 당시의 움직임은 확인할 수 없어요.':stillPose?.motionAvailable?'움직임 센서 사용 · 정면 자세는 별도 확인 필요':'움직임 센서 미확인 · 영상 기준';
   $('value').textContent='—';$('dir').textContent='';
   $('method').textContent=waiting?'수평 맞추기':pending?'탐색 중':chosen?'선 후보':pts.length===2?
     (method==='auto'?'자동 추정':method==='chosen'?'후보 확인':method==='assisted'?'중심 자동 · 마크 직접':'직접 지정'):'확인 대기';
@@ -1015,7 +1337,7 @@ function readout(){
     $('detail').textContent='실제 마크가 맞을 때만 후보를 사용하세요. 위치가 다르면 직접 지정하세요.';return;
   }
   if(pts.length!==2){
-    $('detail').textContent=pts.length?'6시 방향의 실제 마크를 눌러 주세요.':mode==='two'?'12시와 6시 마크를 차례로 눌러 주세요.':mode==='lens'?'렌즈 중심을 직접 누른 다음 6시 마크를 눌러 주세요.':'동공 중심을 먼저 누른 다음 6시 마크를 눌러 주세요.';return;
+    $('detail').textContent=pts.length?'6시 방향의 실제 마크를 눌러 주세요.':mode==='two'?'위아래 마크가 모두 보일 때만 12시, 6시 순서로 눌러 주세요.':mode==='lens'?'렌즈 중심을 직접 누른 다음 6시 마크를 눌러 주세요.':'동공 중심을 먼저 누른 다음 6시 마크를 눌러 주세요.';return;
   }
   const deg=Vision.angle(pts,baseline?.roll||0);
   if(!valid(pts)||Math.abs(deg)>70){
@@ -1037,12 +1359,18 @@ function valid(points){
 }
 function clearSelection(next='two'){
   exitCompare();epoch++;pending=false;pts=[];chosen=null;method='';mode=next;tracking=null;rim=null;rimCircle=null;
-  $('pixels').textContent=w+' × '+h+' px';
+  gauge(stillPose);
   readout();annotate();
   tip(mode==='two'?'12시 마크부터 눌러 주세요.':mode==='lens'?'렌즈 외곽 기준으로 중심을 직접 눌러 주세요.':'동공 중심을 눌러 주세요.');
 }
 function place(p,index=-1){
   if(!box||p.x<0||p.x>w||p.y<0||p.y>h)return;
+  if(picking){
+    resetPoints();tracking=null;gauge(null);
+    moveView(p.x,p.y,Math.max(1,Math.min(w,h)/Math.max(390,Math.min(w,h)*.24)));
+    probe(true,{fit:true});
+    return;
+  }
   if(rim){
     rim.push(p);
     if(rim.length<4){readout();annotate();return;}
@@ -1074,9 +1402,10 @@ function place(p,index=-1){
   readout();annotate();
 }
 function moveView(x,y,z=zoom){
-  if(full)return;
+  if(full||burst)return;
   zoom=clamp(Math.round(z*4)/4,1,12);
   viewportCenter={x:clamp(x,0,w),y:clamp(y,0,h)};
+  if(state==='live'||state==='idle')liveZoom=zoom;
   if(state==='live'){discard();tip('눈과 아래쪽 마크가 모두 보이도록 맞춰 주세요.');}
   $('scale').textContent=zoom+'×';$('zoom').value=zoom;
   draw();
@@ -1085,7 +1414,7 @@ function pos(e){
   const r=overlay.getBoundingClientRect();return {x:(e.clientX-r.left)*overlay.width/r.width,y:(e.clientY-r.top)*overlay.height/r.height};
 }
 overlay.addEventListener('pointerdown',e=>{
-  if(!box||!['live','frozen'].includes(state)||e.button!==0)return;
+  if(!box||burst||pending||!['live','frozen'].includes(state)||e.button!==0)return;
   const p=pos(e);
   overlay.setPointerCapture(e.pointerId);fingers.set(e.pointerId,p);
   if(fingers.size===2&&!horizontal&&!rim){
@@ -1095,7 +1424,7 @@ overlay.addEventListener('pointerdown',e=>{
   }
   if(fingers.size!==1)return;
   const d=overlay.width/overlay.getBoundingClientRect().width;
-  const index=state==='frozen'&&!plain&&!horizontal&&!rim?pts.findIndex(q=>dist(onCanvas(q),p)<17*d):-1;
+  const index=state==='frozen'&&!plain&&!horizontal&&!rim&&!picking?pts.findIndex(q=>dist(onCanvas(q),p)<17*d):-1;
   gesture={id:e.pointerId,p,index,b:{...box},d,moved:false};
   if(state==='frozen'&&!plain){glass=p;annotate();}
 });
@@ -1130,11 +1459,23 @@ function finish(e,abort=false){
 overlay.addEventListener('pointerup',e=>finish(e));
 overlay.addEventListener('pointercancel',e=>finish(e,true));
 overlay.addEventListener('lostpointercapture',e=>{if(fingers.has(e.pointerId))finish(e,true);});
-$('start').onclick=()=>{requestMotion();camera(facing);};
-$('again').onclick=()=>{requestMotion();camera(facing);};
+$('start').onclick=()=>{requestMotion();return camera(facing);};
+$('again').onclick=()=>{requestMotion();return camera(facing);};
 $('switch').onclick=()=>camera(facing==='user'?'environment':'user');
 $('stop').onclick=()=>{facing='user';stopCapture();};
 $('freeze').onclick=freeze;
+$('burst').onclick=beginSeries;
+$('native').onclick=()=>{
+  if(state==='live')stopCapture('기본 카메라를 열어요. 플래시는 끄고 정면을 봐 주세요.');
+  $('nativeFile').setAttribute('capture',facing);$('nativeFile').click();
+};
+$('nativeFile').onchange=e=>fileIn(e.target.files[0],true);
+$('nativeFile').oncancel=()=>tip('전면 카메라를 켜거나 저장한 사진을 열어 주세요.');
+$('selectEye').onclick=()=>{
+  plain=false;cleanGesture();picking=!picking;full=picking;showUI();draw();
+  tip(picking?'찾을 눈의 홍채 가운데를 누르면 이전 표시가 지워져요.':'눈 선택을 취소했어요. 원본에서 마크를 확인해 주세요.');
+};
+$('fitEye').onclick=()=>fitToEye(stillPose?.eye);
 $('openPhoto').onclick=()=>$('file').click();
 $('file').onchange=e=>fileIn(e.target.files[0]);
 $('centerView').onclick=()=>moveView(w/2,h/2);
@@ -1150,8 +1491,8 @@ $('mirror').onclick=()=>{mirrored=!mirrored;showUI();draw();};
 $('zoom').oninput=e=>moveView(viewportCenter.x,viewportCenter.y,Number(e.target.value));
 $('gain').oninput=e=>{plain=false;gain=Number(e.target.value);showUI();draw();};
 $('auto').onchange=e=>{
-  useAuto=e.target.checked;discard();annotate();
-  tip(useAuto?'한쪽 눈을 중앙에 맞춰 주세요.':'직접 화면을 고정한 뒤 마크를 확인하세요.');
+  useAuto=e.target.checked;lastProbeError=false;discard();annotate();
+  tip(useAuto?'한쪽 눈을 중앙에 맞춰 주세요.':'선명도를 보고 연속 촬영을 눌러 주세요.');
 };
 $('filters').onclick=e=>{
   const btn=e.target.closest('button');if(!btn)return;
@@ -1183,7 +1524,10 @@ $('undo').onclick=()=>{
   tip(pts.length?'6시 마크를 다시 눌러 주세요.':mode==='one'?'동공 중심을 눌러 주세요.':mode==='lens'?'렌즈 중심을 눌러 주세요.':'12시 마크를 눌러 주세요.');
   readout();annotate();
 };
-$('search').onclick=()=>{clearSelection();probe(true);};
+$('search').onclick=()=>{
+  clearSelection();stillPose=null;if(baseline?.kind!=='manual')baseline=null;
+  probe(true,{fit:true});
+};
 $('setLine').onclick=()=>{
   plain=false;
   if(horizontal){horizontal=null;full=false;tip('기존 수평 기준을 유지해요.');}
