@@ -443,9 +443,9 @@ const Vision = (() => {
     for(let d=-46;d<=46;d+=.5) {
       const a=(roll+d)*unit,ux=-Math.sin(a)*sign,uy=Math.cos(a)*sign;
       let best=null;
-      for(const width of [Math.max(1.65,R*.031),Math.max(2.9,R*.057),Math.max(4,R*.077)]) {
+      for(const width of [Math.max(1.2,R*.022),Math.max(1.65,R*.031),Math.max(2.9,R*.057),Math.max(4,R*.077)]) {
         const diff=[],stride=Math.max(.85,.0125*R);
-        for(let k=0;k<Math.ceil(.72*R/stride);k++) {
+        for(let k=0;k<Math.ceil(.84*R/stride);k++) {
           const t=.66*R+stride*k,px=eye.x+t*ux,py=eye.y+t*uy;
           const mid=cleanSample(im,px,py),l=cleanSample(im,px-uy*width,py+ux*width),r=cleanSample(im,px+uy*width,py-ux*width);
           const lo=Math.min(mid,l,r),hi=Math.max(mid,l,r);
@@ -455,18 +455,18 @@ const Vision = (() => {
           else if(mid<l&&mid<r) contrast=mid-Math.min(l,r);
           diff.push(contrast);
         }
-        for(const size of [.14,.21,.285]){
+        for(const size of [.10,.14,.21,.285]){
           const n=Math.max(7,Math.round(R*size/stride));
           for(let k=3;k+n+2<diff.length;k++) {
             const t=.66*R+(k+(n-1)/2)*stride;
-            if(t<R*.83||t>R*1.19) continue;
+            if(t<R*.85||t>R*1.30) continue;
             let val=0,pos=0,neg=0;
             for(let j=k;j<k+n;j++){
               val+=clamp(diff[j],-58,58);pos+=diff[j]>6;neg+=diff[j]<-6;
             }
             if(!Number.isFinite(val)||Math.max(pos,neg)<n*.78||Math.abs(val)<n*11)continue;
             const end=(Math.abs(diff[k-3])+Math.abs(diff[k-2])+Math.abs(diff[k+n+1])+Math.abs(diff[k+n+2]))/4;
-            const q=(Math.abs(val)/n-.85*end)*(1+.17*size/.21)-Math.abs(t/R-1)*13;
+            const q=(Math.abs(val)/n-.85*end)*(1+.17*size/.21)-Math.abs(t/R-1.08)*9;
             if(q>10.5&&(!best||q>best.q))best={x:eye.x+ux*t,y:eye.y+uy*t,deg:d+roll,q};
           }
         }
@@ -560,9 +560,9 @@ const Vision = (() => {
     base.signature=signature(im,eye);
     if(R<43)return {...base,reason:'원본에서 홍채가 작아요. 초점이 맞는 거리에서 다시 촬영해 주세요.'};
     if(eye.support<27||eye.score<41)return {...base,reason:'홍채 경계가 불분명해요. 고개와 시선을 정면에 맞춰 주세요.'};
-    if(eye.y+R*1.12>im.h)return {...base,reason:'눈 아래가 잘렸어요. 배율을 낮춰 주세요.'};
+    if(eye.y+R*1.42>im.h)return {...base,reason:'눈 아래가 잘렸어요. 배율을 낮춰 주세요.'};
     let brightness=0,glints=0,n=0;
-    for(let y=eye.y+.83*R;y<=eye.y+1.15*R;y+=2)
+    for(let y=eye.y+.83*R;y<=eye.y+1.32*R;y+=2)
       for(let x=eye.x-.55*R;x<=eye.x+.55*R;x+=2){
         const p=sample(im,x,y);if(!Number.isFinite(p))continue;
         n++;brightness+=p;glints+=!!im.glare?.[Math.round(y)*im.w+Math.round(x)];
@@ -645,7 +645,7 @@ function surface(read=false){
 const raw=surface(),processed=surface(true),mini=surface(true),wide=surface(true),frame=surface();
 const clamp=(x,min,max)=>Math.min(max,Math.max(min,x));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-let state='idle',facing='user',mirrored=true,source='camera',stream=null,session=0,raf=0;
+let state='idle',facing='environment',mirrored=false,source='camera',stream=null,session=0,raf=0;
 let w=0,h=0,zoom=4,viewportCenter={x:0,y:0},box=null,style='bright',gain=5,lamp='off',useAuto=true;
 let reduce=true;
 let burst=null,caption='',receipt='',picking=false,liveZoom=4,lastProbeError=false;
@@ -1071,7 +1071,7 @@ async function camera(side){
     stopCapture('Safari나 Chrome에서 HTTPS 주소를 직접 열어 주세요. 사진으로도 확인할 수 있어요.',true);return;
   }
   try{
-    const constraints={facingMode:{exact:side},width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30,max:60}};
+    const constraints={facingMode:{exact:side},width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30,max:30}};
     const media=await navigator.mediaDevices.getUserMedia({audio:false,video:constraints});
     if(id!==session){media.getTracks().forEach(t=>t.stop());return;}
     stream=media;
