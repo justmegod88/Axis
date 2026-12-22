@@ -95,7 +95,7 @@ input[type=range]{margin:0;flex:1;min-width:0;height:38px;accent-color:var(--tea
 #manual button{min-height:40px}
 #confirm{background:#fff1d7;color:#805110;width:100%;margin:7px 0}
 #manual .muted{margin-top:6px}#resultLimit{color:#89510c}
-#baselineActions{display:flex;gap:10px;justify-content:flex-end}
+#baselineActions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 #baselineActions button{min-height:35px}
 .note{margin:15px 3px;color:#51686d;font-size:12px}
 .note strong{color:#805018}
@@ -235,7 +235,7 @@ body.sidelight{background:#07191e;color:#ecf9f6;min-height:100svh;--gray:#c4d4d4
     <div id="manual">
       <div class="segments" id="modes"><button data-mode="one" aria-pressed="false">동공 + 6시</button><button data-mode="two" aria-pressed="true">12시 + 6시</button><button data-mode="lens" aria-pressed="false">렌즈 중심 + 6시</button></div>
       <div class="row"><button class="text" id="search">다시 탐색</button><button id="undo" class="text">한 점 취소</button><button id="clear" class="text">직접 지정</button><button id="rimFit" class="text" hidden>렌즈 외곽 4점</button></div>
-      <div class="row"><span id="ref" class="muted"></span><div id="baselineActions"><button id="setLine" class="text">수평선 지정</button><button id="dropLine" class="text" hidden>해제</button></div></div>
+      <div class="row"><span id="ref" class="muted"></span><div id="baselineActions"><button id="corners" class="text">눈 양끝</button><button id="setLine" class="text">수평선 지정</button><button id="dropLine" class="text" hidden>해제</button></div></div>
       <p class="muted" id="basisText"></p><p class="muted" id="qualityText"></p><p class="muted" id="resultLimit">영상 속 각도예요. 처방과 피팅에는 사용하지 마세요.</p>
     </div>
   </div>
@@ -271,7 +271,7 @@ body.sidelight{background:#07191e;color:#ecf9f6;min-height:100svh;--gray:#c4d4d4
   <p>자동 포착은 두 마크와 눈의 상대 위치가 연속 4장 이상 안정된 경우에만 화면을 고정해요. 고정 후에도 실제 마크인지 확인해야 해요. 한 장의 후보는 원본과 비교한 뒤에만 사용하세요. 반사광과 속눈썹도 선처럼 보일 수 있어요.</p>
   <p>직접 고정할 수도 있어요. 위아래가 모두 보이면 12시와 6시를, 아래만 보이면 렌즈 중심 + 6시를 선택하고 렌즈 외곽을 참고해 중심을 직접 지정하세요. 외곽이 안 보이면 중심을 추측하지 마세요. 동공 + 6시는 비교용이며 렌즈 회전각으로 표시하지 않아요. 점을 길게 누르거나 끌면 확대경이 보여요. 마크가 안 보이면 추측해서 찍지 마세요.</p>
   <h3>5. 각도의 기준을 확인해요</h3>
-  <p>두 눈의 홍채가 원본에서 반복 검출되면 두 중심을 잇는 선으로 기울기를 추정해요. 한쪽만 보이면 화면 수직 기준의 미보정 영상각으로만 표시해요. 움직임 센서는 가능할 때 흔들린 프레임을 제외하는 데 사용해요. 양쪽 동공이 보이는 사진은 수평선을 직접 지정할 수도 있어요. 고개를 돌리거나 올려다본 사진은 정면에서 다시 찍으세요.</p>
+  <p>두 눈의 홍채가 원본에서 반복 검출되면 두 중심을 잇는 선으로 기울기를 추정해요. 한쪽 눈만 보이면 ‘눈 양끝’에서 같은 눈의 안쪽과 바깥쪽 끝을 짚어 주세요. 눈꼬리 자체의 경사도 반영되므로 이 값은 눈 양끝 기준의 상대각이에요. 움직임 센서는 가능할 때 흔들린 프레임을 제외하는 데 사용해요. 양쪽 동공이 보이는 사진은 수평선을 직접 지정할 수도 있어요. 고개를 돌리거나 올려다본 사진은 정면에서 다시 찍으세요.</p>
   <p class="notice">점안액이나 염색약을 넣지 마세요. 눈 가까이에서 플래시를 비추지 마세요. 이 실험은 세극등 검사를 대체하지 않아요. 동공 중심과 렌즈 중심이 다르거나 시선이 비스듬하면 오차가 커질 수 있어요.</p>
   <button id="helpDone" class="primary">확인</button>
 </dialog>
@@ -514,10 +514,10 @@ const Vision = (() => {
   }
   // A dimensionless edge-spread estimate on unfiltered pixels. Measure a
   // coherent edge, rather than counting high-frequency noise as sharpness.
-  const spokes=[...radials(13,-36,36),...radials(13,144,216),...radials(11,63,117)];
+  const spokes=[...radials(13,-36,36),...radials(13,144,216),...radials(11,63,117),...radials(11,-117,-63)];
   function focus(im,eye) {
     if(!eye||eye.support<26||eye.score<39)return null;
-    const {x,y,r}=eye,span=clamp(r*.135,5,20),scores=[],lower=[];
+    const {x,y,r}=eye,span=clamp(r*.135,5,20),scores=[],lower=[],upper=[];
     let n=0,lights=0,mean=0;
     for(let dy=.8*r;dy<1.19*r;dy+=2)for(let dx=-.55*r;dx<.55*r;dx+=2){
       const a=Math.round(x+dx),b=Math.round(y+dy);
@@ -537,6 +537,7 @@ const Vision = (() => {
         if(l<base+.70*diff&&h>base+.30*diff&&h-l>peak)peak=h-l;
       }
       const contrast=clamp((peak-2)/diff,0,1);
+      if(v<-.85){upper.push(contrast);continue;}
       scores.push(contrast);
       if(v>.85)lower.push(contrast);
     }
@@ -551,7 +552,8 @@ const Vision = (() => {
     const warning=!n||y+r*1.13>im.h?'눈 아래 잘림':glare>.075?'반사 강함':light<26?'어두움':r<43?'홍채 작음':'';
     lower.sort((a,b)=>a-b);
     const lowerEdge=lower.length?lower[lower.length>>1]:0;
-    return {edge,level,warning,glare,light,noise,lowerEdge,lowerCount:lower.length};
+    upper.sort((a,b)=>a-b);
+    return {upperEdge:upper[upper.length>>1]||0,upperCount:upper.length,edge,level,warning,glare,light,noise,lowerEdge,lowerCount:lower.length};
   }
   function analyze(im,eye,roll=0) {
     if(!eye)return {reason:'한쪽 눈 전체가 원 안에 들어오도록 맞춰 주세요.'};
@@ -774,6 +776,11 @@ function showUI(){
 }
 function rect(){
   if(!w||!h||!view.width||!view.height)return null;
+  if(horizontal?.corners&&stillPose?.eye){
+    const {x,y,r}=stillPose.eye,cw=Math.min(w,8*r),ch=Math.min(h,5*r);
+    const fit=Math.min(view.width/cw,view.height/ch);
+    return {x:clamp(x-cw/2,0,w-cw),y:clamp(y-ch/2,0,h-ch),w:cw,h:ch,fit,ox:(view.width-cw*fit)/2,oy:(view.height-ch*fit)/2};
+  }
   const fit=full?Math.min(view.width/w,view.height/h):Math.max(view.width/w,view.height/h)*zoom;
   const cw=Math.min(w,view.width/fit),ch=Math.min(h,view.height/fit);
   const x=clamp(viewportCenter.x-cw/2,0,w-cw),y=clamp(viewportCenter.y-ch/2,0,h-ch);
@@ -866,6 +873,10 @@ function markView(ctx,W,H){
     maps.push(map);
   }
   const at=(x,z,v)=>maps[clamp(z,0,ny-1)*nx+clamp(x,0,nx-1)][v];
+  // Enhance only sustained narrow ridges in the polar sectors, display only.
+  const eye=state==='frozen'&&stillPose?.eye;
+  const cx=eye?(eye.x-box.x)*W/box.w:0,cy=eye?(eye.y-box.y)*H/box.h:0;
+  const radius=eye?eye.r*W/box.w:0;
   const dirs=[1,W,W+1,1-W];
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){
     const k=j*W+i,v=y[k],p=k*4;
@@ -879,6 +890,24 @@ function markView(ctx,W,H){
       if(glare[l]||glare[r])continue;
       const left=v-y[l],right=v-y[r];
       if(left*right>0){const q=Math.sign(left)*Math.min(Math.abs(left),Math.abs(right));if(Math.abs(q)>Math.abs(ridge))ridge=q;}
+    }
+    if(radius>24&&Math.abs(j-cy)>.60*radius&&Math.abs(j-cy)<1.29*radius&&
+       Math.abs(i-cx)<.72*radius&&i>=6&&i<W-6&&j>=3&&j<H-3){
+      let sustained=0;
+      for(const slope of [-.5,0,.5]){
+        for(let width=1;width<=4;width++){
+          let sum=0,count=0;
+          for(let dy=-3;dy<=3;dy++){
+            const mid=k+W*dy+Math.round(slope*dy);
+            if(glare[mid]||glare[mid-width]||glare[mid+width])continue;
+            const a=y[mid]-y[mid-width],b=y[mid]-y[mid+width];
+            if(a*b<=0)continue;
+            count++;sum+=Math.sign(a)*Math.min(32,Math.abs(a),Math.abs(b));
+          }
+          if(count>=5&&Math.abs(sum/7)>Math.abs(sustained))sustained=sum/7;
+        }
+      }
+      ridge=.32*ridge+2.4*sustained;
     }
     const result=clamp(.55*v+.45*local+clamp(ridge*.93*Math.min(1,Math.abs(ridge)/floor),-20,20)+gain*v*(255-v)/15500,0,255);
     d[p]=d[p+1]=d[p+2]=result;
@@ -929,7 +958,7 @@ function picture(){
   if(!box||(!video.videoWidth&&src===video))return;
   const b=box;
   let input=src,from=[b.x,b.y,b.w,b.h];
-  if(style!=='raw'&&!plain){
+  if(style!=='raw'&&!plain&&!horizontal){
     const cap=state==='frozen'?1480:560;
     const k=Math.min(1,cap/Math.max(b.w,b.h),b.fit);
     const W=Math.max(1,Math.round(b.w*k)),H=Math.max(1,Math.round(b.h*k));
@@ -1310,7 +1339,8 @@ function qualityRank(a){
   const sampling=Math.min(1.55,Math.sqrt(a.eye.r/65));
   // A clear lateral outline can coexist with the lower lid covering the
   // sector of interest. Reward a visible lower boundary when frames compete.
-  const detail=.7*f.edge+.3*Math.min(f.edge,f.lowerEdge);
+  const top=Math.min(1,f.upperCount/6)*Math.min(f.edge,f.upperEdge);
+  const detail=.52*f.edge+.30*Math.min(f.edge,f.lowerEdge)+.18*top;
   const support=Math.min(1,f.lowerCount/7);
   return detail*sampling*(.45+.55*support)*(1-Math.min(.6,f.glare*4))/
     (1+Math.max(0,f.noise-3)*.022)-(f.warning ? .45 : 0);
@@ -1531,18 +1561,24 @@ function readout(){
   for(const id of ['undo','clear','search'])$(id).disabled=waiting||pending;
   $('undo').disabled||=!pts.length;
   document.querySelectorAll('#modes button').forEach(b=>b.disabled=waiting||pending);
-  $('setLine').textContent=waiting?'지정 취소':'수평선 지정';
-  $('setLine').disabled=pending||!!rim;
+  const corners=horizontal?.corners;
+  hide('corners',!!horizontal&&!corners);
+  hide('setLine',!!corners);
+  $('corners').disabled=pending||!!rim||picking;
+  $('corners').textContent=corners?'지정 취소':'눈 양끝';
+  $('setLine').textContent=horizontal?'지정 취소':'두 동공';
+  $('setLine').disabled=pending||!!rim||picking;
   hide('rimFit',mode!=='lens'||!!horizontal);$('rimFit').disabled=pending;$('rimFit').textContent=rim?'외곽 지정 취소':'렌즈 외곽 4점';
   hide('dropLine',!baseline||waiting);
-  $('ref').textContent=waiting?'양쪽 동공을 차례로 지정':baseline?(baseline.kind==='auto'?'양쪽 홍채 · 반복 확인':baseline.kind==='single'?'양쪽 홍채 · 단일 영상':'지정한 수평선 기준'):'화면 수직 기준';
-  $('basisText').textContent=(baseline?'눈높이 기울기만 보정해요. ':'기울기 보정 없음. ')+(mirrored?'거울 반전을 풀고 계산해요. ':'')+
+  $('ref').textContent=rim?'외곽 지정':corners?'같은 눈의 양끝':waiting?'두 동공 지정':baseline?.corners?'눈 양끝 기준':baseline?(baseline.kind==='auto'?'양쪽 홍채 · 반복 확인':baseline.kind==='single'?'양쪽 홍채 · 단일 영상':'지정한 수평선 기준'):'화면 수직 기준';
+  $('basisText').textContent=(baseline?.corners?'눈꼬리 경사가 포함된 상대각이에요. ':baseline?'눈높이 기울기만 보정해요. ':'기울기 보정 없음. ')+(mirrored?'거울 반전을 풀고 계산해요. ':'')+
     (source==='photo'?'사진 파일의 원래 방향 기준이에요. 좌우가 뒤집힌 사진은 방향도 반대예요.':'카메라 원본 기준이에요.');
   $('qualityText').textContent=source==='photo'?'사진 촬영 당시의 움직임은 확인할 수 없어요.':stillPose?.motionAvailable?'움직임 센서 사용 · 정면 자세는 별도 확인 필요':'움직임 센서 미확인 · 영상 기준';
   $('value').textContent='—';$('dir').textContent='';
   $('method').textContent=waiting?'수평 맞추기':pending?'탐색 중':chosen?'선 후보':pts.length===2?
     (method==='auto'?'자동 추정':method==='chosen'?'후보 확인':method==='assisted'?'중심 자동 · 마크 직접':'직접 지정'):'확인 대기';
   if(rim){$('detail').textContent='보이는 실제 렌즈 외곽을 서로 멀리 떨어진 위치에서 4점 선택 ('+rim.length+'/4). 홍채 경계와 달라요.';return;}
+  if(corners){$('detail').textContent='같은 눈의 안쪽과 바깥쪽 눈꺼풀이 만나는 지점을 하나씩 눌러 주세요.';return;}
   if(waiting){$('detail').textContent='원본에서 왼쪽과 오른쪽 동공 중심을 한 번씩 눌러 주세요.';return;}
   if(pending){$('detail').textContent='원본 영상을 확인하고 있어요.';return;}
   if(chosen){
@@ -1562,7 +1598,7 @@ function readout(){
   if(mode==='one'){$('detail').textContent='동공 중심과 마크는 렌즈 회전각 기준이 아니에요. 12시 + 6시 또는 렌즈 중심 모드를 사용하세요.';return;}
   $('value').textContent=Math.abs(deg).toFixed(0)+'°';
   $('dir').textContent= Math.abs(deg)<.5?'수직에 가까움':deg>0?'관찰자 좌측 · 시계 방향':'관찰자 우측 · 반시계 방향';
-  $('detail').textContent=(baseline?'눈높이 기준 영상각 · ':'화면 기준 미보정 영상각 · ')+(mode==='two'?'두 마크 연결선 (중심이탈과 분리)':(rimCircle?'외곽 4점으로 추정한 기하 중심 (광학 중심 미검증)':'직접 지정한 렌즈 중심 기준 (광학 중심 미검증)'));
+  $('detail').textContent=(baseline?.corners?'눈 양끝 기준 상대각 · ':baseline?'눈높이 기준 영상각 · ':'화면 기준 미보정 영상각 · ')+(mode==='two'?'두 마크 연결선 (중심이탈과 분리)':(rimCircle?'외곽 4점으로 추정한 기하 중심 (광학 중심 미검증)':'직접 지정한 렌즈 중심 기준 (광학 중심 미검증)'));
   if(!baseline)$('method').textContent='기울기 미보정';
   else if(!stillPose?.poseOK)$('method').textContent='자세 미검증';
 
@@ -1597,13 +1633,18 @@ function place(p,index=-1){
   }
   if(horizontal){
     const taps=horizontal.taps;
-    if(!taps.length){taps.push(p);tip('반대쪽 눈의 동공 중심을 눌러 주세요.');annotate();return;}
+    if(!taps.length){taps.push(p);tip(horizontal.corners?'같은 눈의 반대쪽 끝을 눌러 주세요.':'반대쪽 눈의 동공 중심을 눌러 주세요.');annotate();return;}
     const a=taps[0],roll=Math.atan((p.y-a.y)/(p.x-a.x))*180/Math.PI;
-    if(Math.abs(p.x-a.x)<w*.1||!Number.isFinite(roll)||Math.abs(roll)>25){
-      horizontal.taps=[];tip('양쪽 동공이 멀리 떨어지고 거의 수평인 사진에서 다시 지정하세요.',true);annotate();return;
+    const corners=horizontal.corners,e=stillPose?.eye;
+    if(corners&&e&&(Math.min(a.x,p.x)>e.x-e.r*.85||Math.max(a.x,p.x)<e.x+e.r*.85||
+       dist(a,e)>4*e.r||dist(p,e)>4*e.r)){
+      taps.length=0;tip('선택한 눈의 안쪽 끝과 바깥쪽 끝을 다시 짚어 주세요.',true);annotate();return;
     }
-    baseline={points:[a,p],roll,kind:'manual'};horizontal=null;full=false;showUI();draw();
-    tip('두 동공을 이은 선을 수평 기준으로 적용했어요.');return;
+    if(Math.abs(p.x-a.x)<(corners?Math.max(40,box.w*.13):w*.1)||!Number.isFinite(roll)||Math.abs(roll)>25){
+      horizontal.taps=[];tip(corners?'두 지점이 너무 가깝거나 기울어졌어요. 다시 짚어 주세요.':'양쪽 동공이 멀리 떨어지고 거의 수평인 사진에서 다시 지정하세요.',true);annotate();return;
+    }
+    baseline={points:[a,p],roll,corners,kind:'manual'};horizontal=null;full=false;showUI();draw();
+    tip(corners?'눈 양끝 기준 상대각이에요. 눈꼬리 경사도 포함돼요.':'두 동공을 이은 선을 수평 기준으로 적용했어요.');return;
   }
   if(pending)return;
   const next=pts.slice();
@@ -1749,6 +1790,12 @@ $('undo').onclick=()=>{
 $('search').onclick=()=>{
   clearSelection();stillPose=null;if(baseline?.kind!=='manual')baseline=null;
   probe(true,{fit:true});
+};
+$('corners').onclick=()=>{
+  if(horizontal)return $('setLine').onclick();
+  plain=false;horizontal={corners:true,taps:[]};full=true;
+  tip('한쪽 눈의 안쪽 끝과 바깥쪽 끝을 차례로 짚어 주세요.');
+  showUI();draw();
 };
 $('setLine').onclick=()=>{
   plain=false;
